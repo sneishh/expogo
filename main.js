@@ -18,13 +18,14 @@ const piechart = new Chart(piectx, {
     labels: ["Food", "Travel", "Shopping", "Bills", "Entertainment", "Health", "Travel", "Education", "Other"],
     datasets: [{
       data: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-      backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6", "#f97316", "#ec4899", "#6b7280"]
+      backgroundColor: ["#C66B94",  "#AD83C5", "#DF91AD", "#A94F78","#C6A0D5", "#D77C91", "#9B8ABF", "#E4B2C8","#B79AAA"]
     }]
   }
 });
 
 const addexpense= document.getElementById("addexpen");
 const tablebody =document.getElementById("tabbody");
+const searchInput = document.getElementById("searchInput");
 const expense = document.getElementById("expen");
 const amount = document.getElementById("amt");
 const expensetype = document.getElementById("expentype");
@@ -32,7 +33,15 @@ const totalexpense= document.getElementById("totalexpen");
 const monthlyincome= document.getElementById("monthincom");
 const monthlyexpense = document.getElementById("monthexpen");
 const savings = document.getElementById("savings");
-let income = Number(monthlyincome.innerText.replace("₹", "").trim());
+const incomeform = document.getElementById("incomeform");
+const incomeinput = document.getElementById("incomeinput");
+const incomeModal = document.getElementById("incomeModal");
+const incomeBtn = document.getElementById("incomeBtn");
+const closeIncome = document.getElementById("closeIncome");
+const allTransactionsBody = document.getElementById("allTransactionsBody");
+let income = Number(localStorage.getItem("monthlyIncome")) || 0;
+
+monthlyincome.innerText = "₹" + income;
 let monthlyTotal = 0;
 function updateSavings() {
     const netSavings = income - monthlyTotal;
@@ -79,6 +88,7 @@ const newTransaction = {
 };
 transactions.push(newTransaction);
 saveTransactions();
+
     const newrow = document.createElement("tr");
 
     newrow.innerHTML = `
@@ -126,6 +136,48 @@ updateSavings();
       }
     updateMonthlyChart(date, expenseamount);
     addexpense.reset();
+});
+// Open Income Modal
+incomeBtn.addEventListener("click", () => {
+    incomeModal.style.display = "flex";
+
+    // Show previously saved income
+    incomeinput.value = income || "";
+
+    incomeinput.focus();
+});
+
+// Close Income Modal
+closeIncome.addEventListener("click", () => {
+    incomeModal.style.display = "none";
+});
+
+// Save Monthly Income
+incomeform.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    const newIncome = Number(incomeinput.value);
+
+    if (!Number.isFinite(newIncome) || newIncome < 0) {
+        alert("Please enter a valid income");
+        return;
+    }
+
+    income = newIncome;
+
+    // Save income in localStorage
+    localStorage.setItem("monthlyIncome", income);
+
+    // Update dashboard
+    monthlyincome.innerText = "₹" + income;
+
+    updateSavings();
+
+    // Close modal
+    incomeModal.style.display = "none";
+
+    incomeform.reset();
 });
 
 const monthlyExpenses = Array(12).fill(0);
@@ -229,3 +281,71 @@ function loadTransactions() {
 }
 
 loadTransactions();
+
+// Display transactions on Transactions page
+
+function displayAllTransactions() {
+
+    allTransactionsBody.innerHTML = "";
+
+    transactions.forEach(transaction => {
+
+        const newrow = document.createElement("tr");
+
+        newrow.innerHTML = `
+            <td>${transaction.name}</td>
+            <td>${transaction.category}</td>
+            <td>Expense</td>
+            <td>₹${transaction.amount}</td>
+            <td>${transaction.date}</td>
+            <td>—</td>
+        `;
+
+        allTransactionsBody.appendChild(newrow);
+
+    });
+
+}
+displayAllTransactions();
+// Search Transactions
+searchInput.addEventListener("input", () => {
+
+    const searchTerm = searchInput.value.toLowerCase();
+
+    const rows = tablebody.querySelectorAll("tr");
+
+    rows.forEach(row => {
+
+        const expenseName = row.cells[0].textContent.toLowerCase();
+
+        if (expenseName.includes(searchTerm)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+});
+// Page Navigation
+const homeNav = document.getElementById("homeNav");
+const transactionsNav = document.getElementById("transactionsNav");
+
+const homePage = document.getElementById("homePage");
+const transactionsPage = document.getElementById("transactionsPage");
+
+transactionsNav.addEventListener("click", () => {
+    homePage.style.display = "none";
+    transactionsPage.style.display = "block";
+
+    homeNav.classList.remove("active");
+    transactionsNav.classList.add("active");
+});
+
+homeNav.addEventListener("click", () => {
+    transactionsPage.style.display = "none";
+    homePage.style.display = "block";
+
+    transactionsNav.classList.remove("active");
+    homeNav.classList.add("active");
+});

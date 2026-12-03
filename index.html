@@ -11,8 +11,8 @@
       <div class="sidebar">
          <div class="logo"> <h2> SPENDWISE </h2></div>
          <div class="menu">
-            <div class="nav-item active"> HOME  </div>
-            <div class="nav-item">Transactions</div>
+            <div class="nav-item active" id="homeNav"> HOME  </div>
+            <div class="nav-item" id="transactionsNav">Transactions</div>
             <div class="nav-item">Analytics</div>
             <div class="nav-item">Budget</div>
             <div class="nav-item">Profile</div>
@@ -20,12 +20,14 @@
          </div>
       </div>
       <div class="content">
+         <div id="homePage">
          <div class="header">
             <div class="header-left">
-               <input type="text" placeholder="search transactions">
+               <input type="text" id="searchInput" placeholder="search transactions">
             </div>
             <div class="header-right">
-               <button id="btn"> + Add Expense</button>
+               <button id="incomeBtn" type="button">+ Add Income</button>
+               <button id="btn">+ Add Expense</button>
                <span class="notification">🔔</span>
                <span class="profile">👤</span>
             </div>
@@ -44,27 +46,59 @@
                <canvas id="pie-chart"></canvas>
             </div>
          </div>
-         <div class="modal" >
-            <form id="addexpen">
-               <input id="expen" type="text" name="Expense Name" placeholder="enter expense" required>
-               <input id="amt" type="number" name="amount" placeholder="amount in rupees" min="1.00" step="1.00" required>
-               <select name="expense type" id="expentype">
-                  <option value="Food">Food</option>
-                  <option value="Transport">Transport</option>
-                  <option value="Shopping">Shopping</option>
-                  <option value="Bills">Bills</option>
-                  <option value="Entertainment">Entertainment</option>
-                  <option value="Health">Health</option>
-                  <option value="Travel">Travel</option>
-                  <option value="Education">Education</option>
-                  <option value="Other">Other</option>
-               </select>
-               <input id="expendate" type="date" name="date of expense" placeholder="dd/mm/yy" required>
-               <button id="butn">SUBMIT</button>
-               <button id="close" type="button">cancel</button>
-            </form>
-         </div>
-         <div class="transactions">
+         
+<!-- Expense Modal -->
+        <div class="modal" id="expenseModal">
+          <form id="addexpen">
+            <input id="expen" type="text" name="Expense Name"
+            placeholder="enter expense" required>
+            <input id="amt" type="number" name="amount"
+            placeholder="amount in rupees" min="1" step="1" required>
+            <select name="expense type" id="expentype">
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Travel">Travel</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <input id="expendate" type="date"
+            name="date of expense" required>
+
+        <button id="butn" type="submit">SUBMIT</button>
+        <button id="close" type="button">Cancel</button>
+    </form>
+</div>
+
+<!-- Monthly Income Modal -->
+      <div class="modal" id="incomeModal">
+         <form id="incomeform">
+        <h2>Update Monthly Income ♡</h2>
+         <input type="number" id="incomeinput"
+            placeholder="Enter monthly income"
+            min="0" step="1" required>
+           <select id="incomeName" required>
+          <option value="">Select income source</option>
+          <option value="Scholarship">Scholarship</option>
+          <option value="Freelancing">Freelancing</option>
+          <option value="Pocket Money">Pocket Money</option>
+          <option value="Salary">Salary</option>
+          <option value="Business">Business</option>
+         <option value="Investment Returns">Investment Returns</option>
+         <option value="Gift">Gift</option>
+         <option value="Other">Other</option>
+           </select>
+            <input type="date" id="incomeDate" required>
+         <p>Your net savings will update automatically.</p>
+         <button type="submit">Save Income</button>
+        <button type="button" id="closeIncome">Cancel</button>
+         </form>
+      </div>
+<div class="transactions">
             <div class="heading">
                <table>
                   <thead>
@@ -79,6 +113,90 @@
                </table>
             </div>
          </div>
+      </div>
+<!-- TRANSACTIONS PAGE -->
+<div class="transactions-page" id="transactionsPage" style="display: none;">
+
+    <div class="page-heading">
+        <h1>Transactions</h1>
+        <p>Manage all your income and expenses ♡</p>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="transaction-summary">
+
+        <div class="summary-card">
+            <p>Total Transactions</p>
+            <h2 id="transactionCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Income</p>
+            <h2 id="transactionIncome">₹0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Expenses</p>
+            <h2 id="transactionExpense">₹0</h2>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="transaction-controls">
+
+        <input type="text"
+               id="transactionSearch"
+               placeholder="Search transactions...">
+
+        <select id="typeFilter">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Travel">Travel</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <select id="sortFilter">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="high">Highest Amount</option>
+            <option value="low">Lowest Amount</option>
+        </select>
+
+        <button id="exportBtn">Export CSV</button>
+
+    </div>
+
+    <!-- TRANSACTIONS TABLE -->
+    <div class="transactions">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+          <tbody id="allTransactionsBody"></tbody>
+        </table>
+          <p id="emptyMessage" style="display: none;">
+            No transactions found ♡
+        </p> </div>
          <div class="rest">
          </div>
       </div>
