@@ -30,59 +30,113 @@ const amount = document.getElementById("amt");
 const expensetype = document.getElementById("expentype");
 const totalexpense= document.getElementById("totalexpen");
 const monthlyincome= document.getElementById("monthincom");
-let total = Number(totalexpense.innerText.replace("$",""));
+const monthlyexpense = document.getElementById("monthexpen");
+const savings = document.getElementById("savings");
+let income = Number(monthlyincome.innerText.replace("₹", "").trim());
+let monthlyTotal = 0;
+function updateSavings() {
+    const netSavings = income - monthlyTotal;
+    savings.innerText = "₹" + netSavings;
+}
+let total = Number(totalexpense.innerText.replace("",""));
+const today = new Date();
+
+const currentMonth =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0");
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+function saveTransactions() {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+}
 
 addexpense.addEventListener("submit", (event) => {
 
     event.preventDefault();
 
-    const expensename = expense.value;
-    const expenseamount = amount.value;
+    const expensename = expense.value.trim();
+    const expenseamount = Number(amount.value);
     const category = expensetype.value;
     const date = document.getElementById("expendate").value;
+    if (expensename === "") {
+    alert("Please enter an expense name");
+    return;
+}
 
+if (!Number.isFinite(expenseamount) || expenseamount <= 0) {
+    alert("Please enter a valid amount");
+    return;
+}
+
+if (date === "") {
+    alert("Please select a date");
+    return;
+}
+const newTransaction = {
+    name: expensename,
+    amount: expenseamount,
+    category: category,
+    date: date
+};
+transactions.push(newTransaction);
+saveTransactions();
     const newrow = document.createElement("tr");
 
     newrow.innerHTML = `
-        <td>${expensename}</td>
-        <td>${category}</td>
-        <td>$${expenseamount}</td>
-        <td>${date}</td>
-        <td><button class="del-btn"> DELETE </button></td>
-    `;
+    <td>${expensename}</td>
+    <td>${category}</td>
+    <td>₹${expenseamount}</td>
+    <td>${date}</td>
+    <td><button class="del-btn">DELETE</button></td> `;
 
     tablebody.appendChild(newrow);
     const deletebtn = newrow.querySelector("button");
     deletebtn.addEventListener("click",()=>{
       total = total - Number(expenseamount);
-      totalexpense.innerText="$"+ total;
-      newrow.remove();
+      totalexpense.innerText = "₹" + total;
+      if (date.slice(0, 7) === currentMonth) {
+    monthlyTotal -= expenseamount;
+    monthlyexpense.innerText = "₹" + monthlyTotal;
+     }
+     updateSavings();
+     updateMonthlyChart(date, -expenseamount);
+     const categoryIndex = piechart.data.labels.indexOf(category);
+
+    if (categoryIndex !== -1) {
+    piechart.data.datasets[0].data[categoryIndex] -= expenseamount;
+    piechart.update();
+    }
+     newrow.remove();
+   transactions = transactions.filter(item => item !== newTransaction);
+   saveTransactions();
     });
 
     modal.style.display = "none";
     total = total+ Number(expenseamount);
-    totalexpense.innerText = "$" + total;
+      totalexpense.innerText = "₹" + total;
+      if (date.slice(0, 7) === currentMonth) {
+    monthlyTotal += expenseamount;
+    monthlyexpense.innerText = "₹" + monthlyTotal;
+}
+updateSavings();
 
     const categoryIndex = piechart.data.labels.indexOf(category);
       if(categoryIndex !== -1){
     piechart.data.datasets[0].data[categoryIndex] += Number(expenseamount);
     piechart.update();
       }
-   addexpense.reset();
-
-
-
-
+    updateMonthlyChart(date, expenseamount);
+    addexpense.reset();
 });
 
-
-new Chart(linectx,{
+const monthlyExpenses = Array(12).fill(0);
+const lineChart = new Chart(linectx,{
     type: "line",
     data:{
-        labels : ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct"],
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         datasets:[{
             label:"Expenses",
-            data:[4000,5000,6000,9000,7000 , 5500,8000,11000,10000,6000],
+            data: monthlyExpenses,
             borderColor: "#3b82f6",
             tension:0.3
          }]
@@ -90,3 +144,88 @@ new Chart(linectx,{
     }
 })
 
+function updateMonthlyChart(date, amount) {
+    const monthIndex = new Date(date + "T00:00:00").getMonth();
+
+    monthlyExpenses[monthIndex] += amount;
+
+    lineChart.update();
+}
+function loadTransactions() {
+    total = 0;
+    monthlyTotal = 0;
+
+    totalexpense.innerText = "₹0";
+    monthlyexpense.innerText = "₹0";
+
+    piechart.data.datasets[0].data.fill(0);
+    monthlyExpenses.fill(0);
+
+    transactions.forEach(transaction => {
+        const { name, amount, category, date } = transaction;
+
+        const newrow = document.createElement("tr");
+
+        newrow.innerHTML = `
+            <td>${name}</td>
+            <td>${category}</td>
+            <td>₹${amount}</td>
+            <td>${date}</td>
+            <td><button class="del-btn">DELETE</button></td>
+        `;
+
+        tablebody.appendChild(newrow);
+
+        total += amount;
+
+        if (date.slice(0, 7) === currentMonth) {
+            monthlyTotal += amount;
+        }
+
+        const categoryIndex = piechart.data.labels.indexOf(category);
+
+        if (categoryIndex !== -1) {
+            piechart.data.datasets[0].data[categoryIndex] += amount;
+        }
+
+        updateMonthlyChart(date, amount);
+
+        const deletebtn = newrow.querySelector("button");
+
+        deletebtn.addEventListener("click", () => {
+            total -= amount;
+
+            if (date.slice(0, 7) === currentMonth) {
+                monthlyTotal -= amount;
+            }
+
+            transactions = transactions.filter(
+                item => item !== transaction
+            );
+
+            saveTransactions();
+
+            updateMonthlyChart(date, -amount);
+
+            if (categoryIndex !== -1) {
+                piechart.data.datasets[0].data[categoryIndex] -= amount;
+            }
+
+            newrow.remove();
+
+            totalexpense.innerText = "₹" + total;
+            monthlyexpense.innerText = "₹" + monthlyTotal;
+
+            updateSavings();
+            piechart.update();
+        });
+    });
+
+    totalexpense.innerText = "₹" + total;
+    monthlyexpense.innerText = "₹" + monthlyTotal;
+
+    updateSavings();
+    piechart.update();
+}
+
+loadTransactions();

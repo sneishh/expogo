@@ -5,6 +5,7 @@ body{
 }
 .content{
     flex:1;
+    min-width:0;
 }
 .main{
     display: flex;
@@ -130,9 +131,9 @@ body{
     border-radius: 12px;
     padding:30px;
 }
-.transactions table{
+.transactions table {
     border-collapse: collapse;
-    width: 600px;
+    width: 100%;
 }
 .transactions table th,
 .transactions table td{

@@ -31,10 +31,10 @@
             </div>
          </div>
          <div class="cards">
-            <div class="card"><p>Total Expense</p><h2 id="totalexpen">$0</h2></div>
-            <div class="card"><p>Monthly Income</p><h2 id="monthincom">$8400</h2></div>
-            <div class="card"><p>Monthly Expense</p><h2 id="monthexpen">$3210</h2></div>
-            <div class="card"><p>Net Savings</p><h2 id="savings">$5280</h2></div>
+            <div class="card"><p>Total Expense</p><h2 id="totalexpen">0</h2></div>
+            <div class="card"><p>Monthly Income</p><h2 id="monthincom">0</h2></div>
+            <div class="card"><p>Monthly Expense</p><h2 id="monthexpen">0</h2></div>
+            <div class="card"><p>Net Savings</p><h2 id="savings">0</h2></div>
          </div>
          <div class="charts">
             <div class="chart-box">
@@ -46,8 +46,8 @@
          </div>
          <div class="modal" >
             <form id="addexpen">
-               <input id="expen" type="text" name="Expense Name" placeholder="enter expense">
-               <input id="amt" type="number" name="amount" placeholder="amount in dollars">
+               <input id="expen" type="text" name="Expense Name" placeholder="enter expense" required>
+               <input id="amt" type="number" name="amount" placeholder="amount in rupees" min="1.00" step="1.00" required>
                <select name="expense type" id="expentype">
                   <option value="Food">Food</option>
                   <option value="Transport">Transport</option>
@@ -59,7 +59,7 @@
                   <option value="Education">Education</option>
                   <option value="Other">Other</option>
                </select>
-               <input id="expendate" type="date" name="date of expense" placeholder="dd/mm/yy">
+               <input id="expendate" type="date" name="date of expense" placeholder="dd/mm/yy" required>
                <button id="butn">SUBMIT</button>
                <button id="close" type="button">cancel</button>
             </form>
